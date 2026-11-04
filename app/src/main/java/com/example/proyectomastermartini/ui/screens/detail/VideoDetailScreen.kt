@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.proyectomastermartini.model.ContentItem
+import com.example.proyectomastermartini.model.content.ContentItem
 import com.example.proyectomastermartini.ui.components.AppTopBar
 import com.example.proyectomastermartini.ui.components.EmptyState
 import com.example.proyectomastermartini.ui.components.FavoriteButton

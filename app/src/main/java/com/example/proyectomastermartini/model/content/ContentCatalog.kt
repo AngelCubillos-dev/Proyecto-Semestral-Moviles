@@ -1,4 +1,4 @@
-package com.example.proyectomastermartini.model
+package com.example.proyectomastermartini.model.content
 
 import com.example.proyectomastermartini.R
 
@@ -24,6 +24,28 @@ object ContentCatalog {
     val businessSizes = listOf("Micro (1-4 personas)", "Pequeño (5-19 personas)", "Mediano (20 o más)")
 
     val contactTopics = listOf("Consulta de productos", "Cursos y capacitaciones", "Invitación a eventos", "Cotización", "Otro")
+
+    /**
+     * Portadas disponibles para el contenido que añade el administrador.
+     * La clave es el nombre que se guarda en la base de datos; el valor, la imagen de res/drawable.
+     */
+    val coverImages: Map<String, Int> = linkedMapOf(
+        "galletas" to R.drawable.galletas,
+        "brownie" to R.drawable.brownie,
+        "bolleria" to R.drawable.bolleria,
+        "helado" to R.drawable.helado,
+        "pasteleria" to R.drawable.pasteleria,
+        "hojaldre" to R.drawable.hojaldre,
+        "empanadas_queso" to R.drawable.empanadas_queso,
+        "chocolate" to R.drawable.chocolate,
+        "mousse" to R.drawable.mousse,
+        "queque" to R.drawable.queque,
+        "leche_asada" to R.drawable.leche_asada,
+        "color_coberturas" to R.drawable.color_coberturas
+    )
+
+    /** Imagen de portada por nombre; si no existe se usa una genérica. */
+    fun coverFor(name: String): Int = coverImages[name] ?: R.drawable.pasteleria
 
     val items: List<ContentItem> = listOf(
         // ---------------- RECETAS ----------------
@@ -166,7 +188,7 @@ object ContentCatalog {
             meta = "Productos de horneo · 10 min",
             imageRes = R.drawable.leche_asada,
             rawVideoName = "video_decoracion",
-            videoUrl="https://youtu.be/-tH8LKMzGN0"
+            videoUrl = "https://youtu.be/-tH8LKMzGN0"
         ),
         ContentItem(
             id = "video-helado",
@@ -257,9 +279,9 @@ object ContentCatalog {
             description = "Ideas y técnicas para armar una vitrina atractiva, rentable y de alta rotación.",
             meta = "3 lecciones · 30 min",
             imageRes = R.drawable.pasteleria,
-            lessonIds = listOf("video-queque", "video-leche","video-helado"),
+            lessonIds = listOf("video-queque", "video-leche", "video-helado"),
             level = "Nivel inicial"
-        ) ,
+        ),
         ContentItem(
             id = "curso-chocolates",
             type = ContentType.Course,
@@ -268,7 +290,11 @@ object ContentCatalog {
             description = "Ideas y técnicas para armar una vitrina atractiva, rentable y de alta rotación.",
             meta = "3 lecciones · 30 min",
             imageRes = R.drawable.chocolala,
-            lessonIds = listOf("video-torta-avellana", "video-mousse-blanco","video-tips-chocolate"),
+            lessonIds = listOf(
+                "video-torta-avellana",
+                "video-mousse-blanco",
+                "video-tips-chocolate"
+            ),
             level = "Nivel intermedio"
         ),
 
@@ -277,9 +303,4 @@ object ContentCatalog {
     private val byId = items.associateBy { it.id }
 
     fun find(id: String): ContentItem? = byId[id]
-
-    fun lessonsOf(course: ContentItem): List<ContentItem> = course.lessonIds.mapNotNull { byId[it] }
-
-    fun featured(): List<ContentItem> =
-        listOf("curso-chocolateria", "receta-galletas-chips", "video-templado").mapNotNull { byId[it] }
 }

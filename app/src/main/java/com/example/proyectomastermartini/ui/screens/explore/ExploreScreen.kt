@@ -29,8 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.example.proyectomastermartini.model.ContentItem
-import com.example.proyectomastermartini.model.ContentType
+import com.example.proyectomastermartini.model.content.ContentItem
+import com.example.proyectomastermartini.model.content.ContentType
 import com.example.proyectomastermartini.ui.components.AppTopBar
 import com.example.proyectomastermartini.ui.components.ContentCard
 import com.example.proyectomastermartini.ui.components.EmptyState

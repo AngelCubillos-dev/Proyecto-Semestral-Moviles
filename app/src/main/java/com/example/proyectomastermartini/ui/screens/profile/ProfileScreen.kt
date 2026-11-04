@@ -10,6 +10,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -28,19 +30,23 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -65,7 +71,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.proyectomastermartini.model.ContentCatalog
+import com.example.proyectomastermartini.model.content.ContentCatalog
+import com.example.proyectomastermartini.ui.components.AdminKeyDialog
 import com.example.proyectomastermartini.ui.components.AppTextField
 import com.example.proyectomastermartini.ui.components.AppTopBar
 import com.example.proyectomastermartini.ui.components.ChipSelector
@@ -86,6 +93,10 @@ fun ProfileScreen(
     largeText: Boolean,
     onLargeTextChange: (Boolean) -> Unit,
     onLogout: () -> Unit,
+    isAdmin: Boolean = false,
+    onUnlockAdmin: (String) -> Boolean = { false },
+    onOpenAdmin: () -> Unit = {},
+    onExitAdmin: () -> Unit = {},
     viewModel: ProfileViewModel = viewModel()
 ) {
     val state = viewModel.state
@@ -96,6 +107,7 @@ fun ProfileScreen(
     var showSettingsButton by remember { mutableStateOf(false) }
     var locating by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showAdminDialog by remember { mutableStateOf(false) }
     // Ruta de la foto en curso: se guarda para sobrevivir a una recreación de la Activity
     var pendingPhotoPath by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -331,6 +343,15 @@ fun ProfileScreen(
             }
 
             HorizontalDivider()
+            SectionHeader("Administración")
+            AdminModeCard(
+                isAdmin = isAdmin,
+                onEnter = { showAdminDialog = true },
+                onOpenPanel = onOpenAdmin,
+                onExit = onExitAdmin
+            )
+
+            HorizontalDivider()
             OutlinedButton(onClick = { showLogoutDialog = true }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
@@ -338,6 +359,20 @@ fun ProfileScreen(
             }
             Spacer(Modifier.height(8.dp))
         }
+    }
+
+    if (showAdminDialog) {
+        AdminKeyDialog(
+            onSubmit = { key ->
+                val ok = onUnlockAdmin(key)
+                if (ok) {
+                    showAdminDialog = false
+                    onOpenAdmin()
+                }
+                ok
+            },
+            onDismiss = { showAdminDialog = false }
+        )
     }
 
     if (showLogoutDialog) {
@@ -350,6 +385,55 @@ fun ProfileScreen(
         )
     }
 }
+/** Tarjeta de acceso al modo administrador; cambia de color y contenido con animación. */
+@Composable
+private fun AdminModeCard(
+    isAdmin: Boolean,
+    onEnter: () -> Unit,
+    onOpenPanel: () -> Unit,
+    onExit: () -> Unit
+) {
+    val container by animateColorAsState(
+        if (isAdmin) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+        label = "adminCardColor"
+    )
+    Card(
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
+        colors = CardDefaults.cardColors(containerColor = container)
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.AdminPanelSettings, null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Modo administrador", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (isAdmin) "Activo: puedes añadir y eliminar contenido del catálogo."
+                        else "Añade recetas, videos y cursos al catálogo. Requiere clave.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+            if (isAdmin) {
+                Button(onClick = onOpenPanel, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                    Icon(Icons.Filled.Dashboard, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Abrir panel de administración", style = MaterialTheme.typography.labelLarge)
+                }
+                TextButton(onClick = onExit, modifier = Modifier.fillMaxWidth()) {
+                    Text("Salir del modo administrador", style = MaterialTheme.typography.labelLarge)
+                }
+            } else {
+                OutlinedButton(onClick = onEnter, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                    Icon(Icons.Filled.Lock, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Ingresar como administrador", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun ProfileScreenPreview(){

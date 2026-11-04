@@ -2,11 +2,12 @@ package com.example.proyectomastermartini.data
 
 import kotlinx.coroutines.flow.Flow
 
+/** Acceso a la tabla de favoritos. Solo lee y escribe; la decisión de agregar o quitar la toma el ViewModel. */
 class FavoriteRepository(private val dao: FavoriteDao) {
     fun observeIds(userId: Long): Flow<List<String>> = dao.observeIds(userId)
 
-    suspend fun toggle(userId: Long, contentId: String, currentlyFavorite: Boolean) {
-        if (currentlyFavorite) dao.delete(userId, contentId)
-        else dao.insert(FavoriteEntity(userId = userId, contentId = contentId))
-    }
+    suspend fun add(userId: Long, contentId: String) =
+        dao.insert(FavoriteEntity(userId = userId, contentId = contentId))
+
+    suspend fun remove(userId: Long, contentId: String) = dao.delete(userId, contentId)
 }

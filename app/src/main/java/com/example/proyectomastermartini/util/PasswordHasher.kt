@@ -16,5 +16,9 @@ object PasswordHasher {
         return digest.digest((salt + password).toByteArray(Charsets.UTF_8)).toHex()
     }
 
+    /** Compara dos hashes en tiempo constante (evita filtrar información por el tiempo de respuesta). */
+    fun matches(expectedHex: String, actualHex: String): Boolean =
+        MessageDigest.isEqual(expectedHex.toByteArray(Charsets.UTF_8), actualHex.toByteArray(Charsets.UTF_8))
+
     private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 }

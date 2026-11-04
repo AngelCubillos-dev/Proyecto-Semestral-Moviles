@@ -8,6 +8,8 @@ object Routes {
     const val FAVORITES = "favorites"
     const val CONTACT = "contact"
     const val PROFILE = "profile"
+    /** Panel del modo administrador (solo con el modo admin activo). */
+    const val ADMIN = "admin"
 
     const val ARG_ID = "id"
     const val RECIPE = "recipe/{$ARG_ID}"

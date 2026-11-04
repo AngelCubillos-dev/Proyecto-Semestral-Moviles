@@ -36,8 +36,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.proyectomastermartini.domain.Validators
-import com.example.proyectomastermartini.model.ContentCatalog
+import com.example.proyectomastermartini.util.Validators
+import com.example.proyectomastermartini.model.content.ContentCatalog
 import com.example.proyectomastermartini.ui.components.AppTextField
 import com.example.proyectomastermartini.ui.components.AppTopBar
 import com.example.proyectomastermartini.ui.components.DropdownField

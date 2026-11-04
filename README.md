@@ -23,24 +23,27 @@ Prototipo (MVP) para Master Martini Chile SPA que entrega recetas, videos técni
 - Favoritos persistentes por usuario.
 - Formulario de contacto con historial de consultas guardado localmente.
 - Perfil: foto (cámara/galería), ubicación del negocio, datos del negocio, intereses y accesibilidad.
+- **Modo administrador**: con una clave se pueden añadir recetas, videos y cursos al catálogo y eliminarlos. Lo añadido se guarda en Room y aparece en Inicio, Explorar, Favoritos y su detalle.
 
 ## Arquitectura
 
 ```text
-app/src/main/java/com/example/mastermartini/
-├── data/
-│   ├── local/        # Room: entidades, DAOs y base de datos
-│   ├── repository/   # Repositorios (usuarios, favoritos, contacto)
-│   └── session/      # Sesión local y preferencia de accesibilidad
-├── domain/           # Validators.kt (reglas de validación puras)
-├── model/            # ContentItem y ContentCatalog (contenido ficticio)
-├── viewmodel/        # AppViewModel, AuthViewModel, ProfileViewModel, ContentViewModel, ContactViewModel
+app/src/main/java/com/example/proyectomastermartini/
+├── data/             # Room (Entities, Daos, AppDatabase), repositorios y SessionManager
+├── model/            # Solo data class / modelos, sin lógica de pantalla
+│   ├── admin/        # AdminFormState (formulario admin) y UserRole (rol según correo)
+│   ├── auth/         # LoginUiState y RegisterUiState
+│   ├── contact/      # ContactUiState
+│   ├── content/      # ContentItem, Ingredient y ContentCatalog (contenido ficticio)
+│   └── profile/      # ProfileUiState
+├── viewmodel/        # Lógica y estado: App, Auth, Profile, Content, Contact y Admin
 ├── ui/
 │   ├── components/   # Campos, botones, tarjetas, reproductor, diálogos
-│   ├── navigation/   # Routes y AppNavigation
-│   ├── screens/      # auth, home, explore, favorites, detail, contact, profile
+│   ├── navigation/   # Routes y AppNavigation (guardia de sesión y de admin)
+│   ├── screens/      # auth, home, explore, favorites, detail, contact, profile, admin
 │   └── theme/        # Colores, tipografía y formas
-├── util/             # PhotoStorage, LocationHelper, PasswordHasher
+├── util/             # Validators, AdminContentValidator, PasswordHasher (SHA-256),
+│                     # AdminAccess, PhotoStorage, LocationHelper
 ├── MasterMartiniApp.kt   # Contenedor de dependencias
 └── MainActivity.kt
 ```
@@ -55,6 +58,6 @@ Flujo: **UI (Compose) → ViewModel (estado + validación) → Repository → Ro
 1. Abre tu terminal (Git Bash, CMD, PowerShell o la terminal de Android Studio) y Clona el repositorio: `git clone <https://github.com/AngelCubillos-dev/Proyecto-Semestral-Moviles.git>`
 2. Abre la carpeta en Android Studio y espera la sincronización de Gradle.
 3. Selecciona un emulador o dispositivo y ejecuta el módulo `app`.
-4. Pruebas unitarias: `./gradlew test` (Windows: `gradlew.bat test`).
 
 Para probar la **cámara** en el emulador: *Extended controls → Camera*. Para la **ubicación**: *Extended controls → Location → Set location*.
+

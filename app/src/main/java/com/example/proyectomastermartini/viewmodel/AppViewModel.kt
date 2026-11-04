@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.proyectomastermartini.MasterMartiniApp
 import com.example.proyectomastermartini.data.UserEntity
+import com.example.proyectomastermartini.util.AdminAccess
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -12,7 +13,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 
-/** Estado global: sesión activa, usuario actual y preferencia de accesibilidad. */
+/** Estado global: sesión activa, usuario actual, modo administrador y preferencia de accesibilidad. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -20,6 +21,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     val userId: StateFlow<Long?> = app.session.userId
     val largeText: StateFlow<Boolean> = app.session.largeText
+    val isAdmin: StateFlow<Boolean> = app.session.isAdmin
 
     val currentUser: StateFlow<UserEntity?> = userId
         .flatMapLatest { id -> if (id == null) flowOf(null) else app.userRepository.observeUser(id) }
@@ -28,4 +30,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun logout() = app.userRepository.logout()
 
     fun setLargeText(enabled: Boolean) = app.session.setLargeText(enabled)
+
+    /** Activa el modo administrador si la clave es correcta (se compara por hash). */
+    fun unlockAdmin(key: String): Boolean {
+        val valid = AdminAccess.isValidKey(key)
+        if (valid) app.session.setAdmin(true)
+        return valid
+    }
+
+    fun exitAdmin() = app.session.setAdmin(false)
 }

@@ -7,8 +7,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.proyectomastermartini.MasterMartiniApp
+import com.example.proyectomastermartini.model.contact.ContactUiState
 import com.example.proyectomastermartini.data.ContactMessageEntity
-import com.example.proyectomastermartini.domain.Validators
+import com.example.proyectomastermartini.util.Validators
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,23 +18,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
-data class ContactUiState(
-    val name: String = "",
-    val email: String = "",
-    val phone: String = "",
-    val topic: String = "",
-    val subject: String = "",
-    val message: String = "",
-    val nameError: String? = null,
-    val emailError: String? = null,
-    val phoneError: String? = null,
-    val topicError: String? = null,
-    val subjectError: String? = null,
-    val messageError: String? = null,
-    val sending: Boolean = false,
-    val sent: Boolean = false
-)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ContactViewModel(application: Application) : AndroidViewModel(application) {

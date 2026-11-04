@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.proyectomastermartini.model.ContentItem
+import com.example.proyectomastermartini.model.content.ContentItem
 import com.example.proyectomastermartini.ui.components.AppTopBar
 import com.example.proyectomastermartini.ui.components.ContentCard
 import com.example.proyectomastermartini.ui.components.EmptyState

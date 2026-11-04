@@ -51,3 +51,35 @@ data class ContactMessageEntity(
     val message: String,
     val createdAt: Long = System.currentTimeMillis()
 )
+
+/**
+ * Contenido añadido por el administrador (receta, video o curso).
+ * Las listas se guardan como texto: ingredientes y pasos uno por línea,
+ * modalidades e ids de lecciones separados por coma.
+ */
+@Entity(tableName = "admin_content")
+data class AdminContentEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Nombre de [com.example.proyectomastermartini.model.content.ContentType]. */
+    val type: String,
+    val title: String,
+    val category: String,
+    val description: String,
+    /** Nombre de la imagen de portada en res/drawable (ej: "galletas"). */
+    val imageName: String,
+    /** Minutos de preparación (receta), duración del video o duración total del curso. */
+    val minutes: Int = 0,
+    // Receta
+    val difficulty: String = "",
+    val servings: Int = 0,
+    val ingredients: String = "",
+    val steps: String = "",
+    // Video
+    val videoUrl: String = "",
+    // Curso
+    val level: String = "",
+    val seats: Int = 0,
+    val modalities: String = "",
+    val lessonIds: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)

@@ -1,4 +1,4 @@
-package com.example.proyectomastermartini.model
+package com.example.proyectomastermartini.model.auth
 
 data class FormularioErrores(
     val name: String? = null,

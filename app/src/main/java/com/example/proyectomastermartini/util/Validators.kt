@@ -1,5 +1,7 @@
-package com.example.proyectomastermartini.domain
+package com.example.proyectomastermartini.util
 
+import com.example.proyectomastermartini.model.admin.hasReservedAdminDomain
+import com.example.proyectomastermartini.model.admin.isAdminEmail
 import kotlin.text.iterator
 
 /**
@@ -119,4 +121,96 @@ object Validators {
             else -> null
         }
     }
+
+    // ---------------- Modo administrador ----------------
+
+    /**
+     * Registro: el dominio de administradores está reservado. Solo los correos
+     * autorizados (ver model/admin/UserRole.kt) pueden crear una cuenta con él.
+     */
+    fun registerEmail(value: String): String? =
+        email(value) ?: if (value.hasReservedAdminDomain() && !value.isAdminEmail())
+            "Ese dominio está reservado para administradores autorizados."
+        else null
+
+    fun adminKey(value: String): String? =
+        if (value.isEmpty()) "Ingresa la clave de administrador." else null
+
+    const val TITLE_MAX = 60
+
+    fun contentTitle(value: String): String? {
+        val v = value.trim()
+        return when {
+            v.isEmpty() -> "Ingresa un título."
+            v.length < 5 -> "El título debe tener al menos 5 caracteres."
+            v.length > TITLE_MAX -> "El título no puede superar los $TITLE_MAX caracteres."
+            else -> null
+        }
+    }
+
+    const val DESCRIPTION_MAX = 300
+
+    fun contentDescription(value: String): String? {
+        val v = value.trim()
+        return when {
+            v.isEmpty() -> "Escribe una descripción."
+            v.length < 20 -> "La descripción debe tener al menos 20 caracteres."
+            v.length > DESCRIPTION_MAX -> "La descripción no puede superar los $DESCRIPTION_MAX caracteres."
+            else -> null
+        }
+    }
+
+    /**
+     * Número entero dentro de un rango (minutos, porciones, cupos).
+     * [label] se usa en el mensaje, ej: "los minutos".
+     */
+    fun wholeNumber(value: String, label: String, min: Int, max: Int): String? {
+        val v = value.trim()
+        if (v.isEmpty()) return "Ingresa $label."
+        if (!v.all { it.isDigit() }) return "Usa solo números enteros."
+        val n = v.toIntOrNull() ?: return "Debe estar entre $min y $max."
+        return if (n in min..max) null else "Debe estar entre $min y $max."
+    }
+
+    /** Ingredientes: uno por línea con el formato "Ingrediente: cantidad", mínimo 2. */
+    fun ingredients(value: String): String? {
+        val lines = value.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        if (lines.isEmpty()) return "Agrega los ingredientes, uno por línea."
+        lines.forEachIndexed { index, line ->
+            val name = line.substringBefore(":", "").trim()
+            val amount = line.substringAfter(":", "").trim()
+            if (name.isEmpty() || amount.isEmpty()) {
+                return "Línea ${index + 1}: usa el formato Ingrediente: cantidad (ej: Harina: 180 g)."
+            }
+        }
+        return if (lines.size < 2) "Agrega al menos 2 ingredientes." else null
+    }
+
+    /** Pasos de preparación: uno por línea, mínimo 2 y cada uno con al menos 10 caracteres. */
+    fun steps(value: String): String? {
+        val lines = value.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        if (lines.isEmpty()) return "Escribe los pasos de preparación, uno por línea."
+        val shortIndex = lines.indexOfFirst { it.length < 10 }
+        return when {
+            shortIndex >= 0 -> "El paso ${shortIndex + 1} es muy corto (mínimo 10 caracteres)."
+            lines.size < 2 -> "Agrega al menos 2 pasos."
+            else -> null
+        }
+    }
+
+    private val YOUTUBE_REGEX = Regex(
+        """^https://(www\.|m\.)?(youtube\.com/watch\?v=|youtu\.be/)[A-Za-z0-9_-]{6,}\S*$"""
+    )
+
+    fun youtubeUrl(value: String): String? {
+        val v = value.trim()
+        return when {
+            v.isEmpty() -> "Ingresa el enlace del video."
+            !YOUTUBE_REGEX.matches(v) -> "Ingresa un enlace de YouTube válido, ej: https://youtu.be/abc123XYZ."
+            else -> null
+        }
+    }
+
+    fun atLeastOne(selected: Collection<String>, message: String): String? =
+        if (selected.isEmpty()) message else null
 }

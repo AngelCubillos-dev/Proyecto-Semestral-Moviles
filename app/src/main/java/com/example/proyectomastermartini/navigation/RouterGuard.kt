@@ -2,6 +2,7 @@ package com.example.proyectomastermartini.navigation
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 class RouterGuard(context: Context) {
     private val sharedPreferences: SharedPreferences = context.getSharedPreferences(
@@ -19,7 +20,7 @@ class RouterGuard(context: Context) {
     }
 
     fun  saveSession(isLoggedIn: Boolean){
-        sharedPreferences.edit().putBoolean(KEY_IS_LOGGED, isLoggedIn,).apply()
+        sharedPreferences.edit { putBoolean(KEY_IS_LOGGED, isLoggedIn) }
     }
 
     fun saveSession(isLoggedIn: Boolean,userName:String,userEmail:String){

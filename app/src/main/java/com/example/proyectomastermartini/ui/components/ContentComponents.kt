@@ -53,8 +53,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.proyectomastermartini.R
-import com.example.proyectomastermartini.model.ContentItem
-import com.example.proyectomastermartini.model.ContentType
+import com.example.proyectomastermartini.model.content.ContentItem
+import com.example.proyectomastermartini.model.content.ContentType
 
 fun ContentType.icon(): ImageVector = when (this) {
     ContentType.Recipe -> Icons.Filled.MenuBook
@@ -175,51 +175,6 @@ fun ContentCard(
                 )
             }
             FavoriteButton(isFavorite = isFavorite, onClick = onToggleFavorite)
-        }
-    }
-}
-
-/** Tarjeta grande para el carrusel de destacados de la pantalla de inicio. */
-@Composable
-fun FeaturedCard(item: ContentItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier
-            .width(280.dp)
-            .height(190.dp)
-            .clickable(role = Role.Button, onClick = onClick),
-        shape = MaterialTheme.shapes.large
-    ) {
-        Box(Modifier.fillMaxSize()) {
-            Image(
-                painter = painterResource(item.imageRes),
-                contentDescription = item.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color.Transparent, Color(0xCC000000))
-                        )
-                    )
-            )
-            Column(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(14.dp)
-            ) {
-                TypeBadge(item.type)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    item.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color.White,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
         }
     }
 }

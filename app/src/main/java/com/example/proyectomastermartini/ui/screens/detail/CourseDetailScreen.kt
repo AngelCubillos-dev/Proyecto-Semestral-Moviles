@@ -37,8 +37,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.example.proyectomastermartini.model.ContentCatalog
-import com.example.proyectomastermartini.model.ContentItem
+import com.example.proyectomastermartini.model.content.ContentItem
 import com.example.proyectomastermartini.ui.components.AppTopBar
 import com.example.proyectomastermartini.ui.components.EmptyState
 import com.example.proyectomastermartini.ui.components.FavoriteButton
@@ -48,6 +47,7 @@ import com.example.proyectomastermartini.ui.components.TypeBadge
 @Composable
 fun CourseDetailScreen(
     course: ContentItem?,
+    lessons: List<ContentItem>,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     onOpenLesson: (String) -> Unit,
@@ -59,7 +59,6 @@ fun CourseDetailScreen(
             EmptyState(Icons.Filled.School, "Curso no encontrado", "El contenido que buscas ya no está disponible.")
             return@Column
         }
-        val lessons = ContentCatalog.lessonsOf(course)
         var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {

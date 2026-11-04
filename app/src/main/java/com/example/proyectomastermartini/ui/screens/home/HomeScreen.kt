@@ -29,9 +29,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.proyectomastermartini.data.UserEntity
-import com.example.proyectomastermartini.model.ContentCatalog
-import com.example.proyectomastermartini.model.ContentItem
-import com.example.proyectomastermartini.model.ContentType
+import com.example.proyectomastermartini.model.content.ContentCatalog
+import com.example.proyectomastermartini.model.content.ContentItem
+import com.example.proyectomastermartini.model.content.ContentType
 import com.example.proyectomastermartini.ui.components.BrandLogo
 import com.example.proyectomastermartini.ui.components.ContentCard
 import com.example.proyectomastermartini.ui.components.SectionHeader
@@ -49,15 +49,17 @@ private fun ContentType.hint() = when (this) {
 fun HomeScreen(
     user: UserEntity?,
     favoriteIds: Set<String>,
+    /** Catálogo completo (fijo + añadido por el administrador). */
+    items: List<ContentItem> = ContentCatalog.items,
     onOpenType: (ContentType) -> Unit,
     onOpenContent: (ContentItem) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onCompleteProfile: () -> Unit
 ) {
     val firstName = user?.name?.trim()?.substringBefore(" ").orEmpty().ifBlank { "Chef" }
-    val suggestions = ContentCatalog.items
+    val suggestions = items
         .filter { item -> user == null || user.interestList.isEmpty() || user.interestList.any { it.equals(item.category, true) } }
-        .ifEmpty { ContentCatalog.items }
+        .ifEmpty { items }
         .take(3)
 
     LazyColumn(

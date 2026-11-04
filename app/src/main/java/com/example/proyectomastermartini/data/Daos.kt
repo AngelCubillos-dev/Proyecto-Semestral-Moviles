@@ -35,6 +35,10 @@ interface FavoriteDao {
 
     @Query("DELETE FROM favorites WHERE userId = :userId AND contentId = :contentId")
     suspend fun delete(userId: Long, contentId: String)
+
+    /** Quita un contenido de los favoritos de todos los usuarios (al eliminarlo del catálogo). */
+    @Query("DELETE FROM favorites WHERE contentId = :contentId")
+    suspend fun deleteByContent(contentId: String)
 }
 
 @Dao
@@ -44,4 +48,16 @@ interface ContactDao {
 
     @Query("SELECT * FROM contact_messages WHERE userId = :userId ORDER BY createdAt DESC")
     fun observeByUser(userId: Long): Flow<List<ContactMessageEntity>>
+}
+
+@Dao
+interface AdminContentDao {
+    @Query("SELECT * FROM admin_content ORDER BY createdAt DESC")
+    fun observeAll(): Flow<List<AdminContentEntity>>
+
+    @Insert
+    suspend fun insert(content: AdminContentEntity): Long
+
+    @Query("DELETE FROM admin_content WHERE id = :id")
+    suspend fun deleteById(id: Long)
 }

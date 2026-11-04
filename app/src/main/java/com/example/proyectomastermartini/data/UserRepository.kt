@@ -1,5 +1,6 @@
 package com.example.proyectomastermartini.data
 
+import com.example.proyectomastermartini.model.admin.isAdminEmail
 import com.example.proyectomastermartini.util.PasswordHasher
 import kotlinx.coroutines.flow.Flow
 
@@ -28,6 +29,8 @@ class UserRepository(
             )
         )
         session.startSession(id)
+        // Los correos autorizados entran directamente en modo administrador.
+        session.setAdmin(normalized.isAdminEmail())
         return AuthResult.Success(id)
     }
 
@@ -35,6 +38,7 @@ class UserRepository(
         val user = userDao.findByEmail(email.trim().lowercase()) ?: return AuthResult.InvalidCredentials
         return if (PasswordHasher.hash(password, user.salt) == user.passwordHash) {
             session.startSession(user.id)
+            session.setAdmin(user.email.isAdminEmail())
             AuthResult.Success(user.id)
         } else {
             AuthResult.InvalidCredentials

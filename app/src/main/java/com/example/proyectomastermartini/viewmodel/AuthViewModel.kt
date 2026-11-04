@@ -7,33 +7,12 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.proyectomastermartini.MasterMartiniApp
+import com.example.proyectomastermartini.model.auth.LoginUiState
+import com.example.proyectomastermartini.model.auth.RegisterUiState
 import com.example.proyectomastermartini.data.AuthResult
-import com.example.proyectomastermartini.domain.Validators
+import com.example.proyectomastermartini.util.Validators
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-data class LoginUiState(
-    val email: String = "",
-    val password: String = "",
-    val passwordVisible: Boolean = false,
-    val emailError: String? = null,
-    val passwordError: String? = null,
-    val authError: String? = null,
-    val loading: Boolean = false
-)
-
-data class RegisterUiState(
-    val name: String = "",
-    val email: String = "",
-    val password: String = "",
-    val passwordVisible: Boolean = false,
-    val acceptTerms: Boolean = false,
-    val nameError: String? = null,
-    val emailError: String? = null,
-    val passwordError: String? = null,
-    val termsError: String? = null,
-    val loading: Boolean = false
-)
 
 /**
  * Lógica de login y registro. La UI solo observa [login] y [register] y envía eventos;
@@ -79,7 +58,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         val s = register
         val updated = s.copy(
             nameError = Validators.name(s.name),
-            emailError = Validators.email(s.email),
+            emailError = Validators.registerEmail(s.email),
             passwordError = Validators.password(s.password),
             termsError = Validators.acceptTerms(s.acceptTerms)
         )

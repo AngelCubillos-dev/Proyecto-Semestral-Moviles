@@ -1,6 +1,7 @@
 package com.example.proyectomastermartini
 
 import android.app.Application
+import com.example.proyectomastermartini.data.AdminContentRepository
 import com.example.proyectomastermartini.data.AppDatabase
 import com.example.proyectomastermartini.data.ContactRepository
 import com.example.proyectomastermartini.data.FavoriteRepository
@@ -14,4 +15,7 @@ class MasterMartiniApp : Application() {
     val userRepository by lazy { UserRepository(database.userDao(), session) }
     val favoriteRepository by lazy { FavoriteRepository(database.favoriteDao()) }
     val contactRepository by lazy { ContactRepository(database.contactDao()) }
+    val adminContentRepository by lazy {
+        AdminContentRepository(database.adminContentDao(), database.favoriteDao())
+    }
 }

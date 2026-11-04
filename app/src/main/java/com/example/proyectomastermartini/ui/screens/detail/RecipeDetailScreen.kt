@@ -41,8 +41,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import com.example.proyectomastermartini.model.ContentCatalog
-import com.example.proyectomastermartini.model.ContentItem
+import com.example.proyectomastermartini.model.content.ContentCatalog
+import com.example.proyectomastermartini.model.content.ContentItem
 import com.example.proyectomastermartini.ui.components.AppTopBar
 import com.example.proyectomastermartini.ui.components.EmptyState
 import com.example.proyectomastermartini.ui.components.FavoriteButton

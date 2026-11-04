@@ -24,10 +24,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.proyectomastermartini.model.ContentCatalog
-import com.example.proyectomastermartini.model.ContentItem
-import com.example.proyectomastermartini.model.ContentType
+import com.example.proyectomastermartini.model.content.ContentItem
+import com.example.proyectomastermartini.model.content.ContentType
 import com.example.proyectomastermartini.ui.components.AppBottomBar
+import com.example.proyectomastermartini.ui.screens.admin.AdminLockedScreen
+import com.example.proyectomastermartini.ui.screens.admin.AdminScreen
 import com.example.proyectomastermartini.ui.screens.auth.LoginScreen
 import com.example.proyectomastermartini.ui.screens.auth.RegisterScreen
 import com.example.proyectomastermartini.ui.screens.contact.ContactScreen
@@ -40,6 +41,8 @@ import com.example.proyectomastermartini.ui.screens.home.HomeScreen
 import com.example.proyectomastermartini.ui.screens.profile.ProfileScreen
 import com.example.proyectomastermartini.viewmodel.AppViewModel
 import com.example.proyectomastermartini.viewmodel.ContentViewModel
+import com.example.proyectomastermartini.viewmodel.findContent
+import com.example.proyectomastermartini.viewmodel.lessonsOf
 
 private fun NavHostController.navigateTopLevel(route: String) {
     navigate(route) {
@@ -65,6 +68,7 @@ fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: Co
     val userId by appViewModel.userId.collectAsState()
     val user by appViewModel.currentUser.collectAsState()
     val largeText by appViewModel.largeText.collectAsState()
+    val isAdmin by appViewModel.isAdmin.collectAsState()
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -74,6 +78,7 @@ fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: Co
     val results by contentViewModel.results.collectAsState()
     val favoriteIds by contentViewModel.favoriteIds.collectAsState()
     val favorites by contentViewModel.favorites.collectAsState()
+    val allItems by contentViewModel.allItems.collectAsState()
 
     // Guardia de rutas: sin sesión solo se accede a login/registro; con sesión se salta a Inicio.
     LaunchedEffect(userId, currentRoute) {
@@ -82,6 +87,16 @@ fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: Co
             navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
         } else if (userId != null && currentRoute in Routes.authRoutes) {
             navController.navigate(Routes.HOME) { popUpTo(navController.graph.id) { inclusive = true } }
+        }
+    }
+
+    // Guardia del panel de administración: si se desactiva el modo admin, se vuelve al perfil.
+    LaunchedEffect(isAdmin, currentRoute) {
+        if (currentRoute == Routes.ADMIN && !isAdmin && userId != null) {
+            navController.navigate(Routes.PROFILE) {
+                popUpTo(Routes.HOME) { inclusive = false }
+                launchSingleTop = true
+            }
         }
     }
 
@@ -115,6 +130,7 @@ fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: Co
                 HomeScreen(
                     user = user,
                     favoriteIds = favoriteIds,
+                    items = allItems,
                     onOpenType = { type ->
                         contentViewModel.onQueryChange("")
                         contentViewModel.onFilterChange(type)
@@ -151,13 +167,27 @@ fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: Co
                 ProfileScreen(
                     largeText = largeText,
                     onLargeTextChange = appViewModel::setLargeText,
-                    onLogout = appViewModel::logout
+                    onLogout = appViewModel::logout,
+                    isAdmin = isAdmin,
+                    onUnlockAdmin = appViewModel::unlockAdmin,
+                    onOpenAdmin = { navController.navigate(Routes.ADMIN) { launchSingleTop = true } },
+                    onExitAdmin = appViewModel::exitAdmin
                 )
+            }
+            composable(Routes.ADMIN) {
+                if (isAdmin) {
+                    AdminScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenContent = navController::openContent
+                    )
+                } else {
+                    AdminLockedScreen(onBack = { navController.popBackStack() })
+                }
             }
             composable(Routes.RECIPE, arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.StringType })) { entry ->
                 val id = entry.arguments?.getString(Routes.ARG_ID).orEmpty()
                 RecipeDetailScreen(
-                    recipe = ContentCatalog.find(id),
+                    recipe = allItems.findContent(id),
                     isFavorite = id in favoriteIds,
                     onToggleFavorite = { contentViewModel.toggleFavorite(id) },
                     onOpenVideo = { navController.navigate(Routes.video(it)) },
@@ -166,8 +196,10 @@ fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: Co
             }
             composable(Routes.COURSE, arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.StringType })) { entry ->
                 val id = entry.arguments?.getString(Routes.ARG_ID).orEmpty()
+                val course = allItems.findContent(id)
                 CourseDetailScreen(
-                    course = ContentCatalog.find(id),
+                    course = course,
+                    lessons = course?.let { allItems.lessonsOf(it) }.orEmpty(),
                     isFavorite = id in favoriteIds,
                     onToggleFavorite = { contentViewModel.toggleFavorite(id) },
                     onOpenLesson = { navController.navigate(Routes.video(it)) },
@@ -177,7 +209,7 @@ fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: Co
             composable(Routes.VIDEO, arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.StringType })) { entry ->
                 val id = entry.arguments?.getString(Routes.ARG_ID).orEmpty()
                 VideoDetailScreen(
-                    video = ContentCatalog.find(id),
+                    video = allItems.findContent(id),
                     isFavorite = id in favoriteIds,
                     onToggleFavorite = { contentViewModel.toggleFavorite(id) },
                     onBack = { navController.popBackStack() }
