@@ -60,4 +60,3 @@ Flujo: **UI (Compose) → ViewModel (estado + validación) → Repository → Ro
 3. Selecciona un emulador o dispositivo y ejecuta el módulo `app`.
 
 Para probar la **cámara** en el emulador: *Extended controls → Camera*. Para la **ubicación**: *Extended controls → Location → Set location*.
-

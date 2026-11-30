@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ContactMessageEntity::class,
         AdminContentEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -60,13 +60,20 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** Versión 2 → 3: id del microservicio para usar admin_content como copia local (offline). */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `admin_content` ADD COLUMN `remoteId` INTEGER")
+            }
+        }
+
         fun get(context: Context): AppDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(
                 context.applicationContext,
                 AppDatabase::class.java,
                 "master_martini.db"
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 // Respaldo solo si faltara una migración en versiones futuras del prototipo.
                 .fallbackToDestructiveMigration()
                 .build()

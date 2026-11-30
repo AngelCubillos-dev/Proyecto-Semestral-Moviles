@@ -22,5 +22,7 @@ data class ContentItem(
     val relatedVideoId: String? = null,
     val rawVideoName: String? = null,
     val level: String = "",
-    val videoUrl: String? = null
+    val videoUrl: String? = null,
+    /** Id en el microservicio (solo recetas y cursos sincronizados con el servidor). */
+    val remoteId: Long? = null
 )

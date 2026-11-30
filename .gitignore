@@ -17,3 +17,10 @@ build/
 .gradle/
 .kotlin/
 /app/build
+# Firma del APK: nunca subir la llave ni sus contraseñas
+keystore.properties
+*.jks
+*.keystore
+# Reportes de caídas de la JVM (se generan si falta memoria)
+hs_err_pid*.log
+replay_pid*.log

@@ -70,5 +70,11 @@ data class AdminFormState(
     val errors: AdminFormErrors = AdminFormErrors(),
     val saving: Boolean = false,
     /** Título del último contenido guardado (para mostrar el diálogo de éxito). */
-    val savedTitle: String? = null
+    val savedTitle: String? = null,
+    /** Texto del diálogo de éxito (dónde quedó guardado). */
+    val savedMessage: String = "",
+    /** Id del contenido que se está editando ("admin-5"); null = se está creando uno nuevo. */
+    val editingId: String? = null,
+    /** Aviso breve para el snackbar (error del servidor, sin conexión, contenido eliminado). */
+    val notice: String? = null
 )

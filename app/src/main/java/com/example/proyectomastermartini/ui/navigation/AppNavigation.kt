@@ -29,6 +29,8 @@ import com.example.proyectomastermartini.model.content.ContentType
 import com.example.proyectomastermartini.ui.components.AppBottomBar
 import com.example.proyectomastermartini.ui.screens.admin.AdminLockedScreen
 import com.example.proyectomastermartini.ui.screens.admin.AdminScreen
+import com.example.proyectomastermartini.ui.screens.api.RecetaApiDetalleScreen
+import com.example.proyectomastermartini.ui.screens.api.RecetasApiScreen
 import com.example.proyectomastermartini.ui.screens.auth.LoginScreen
 import com.example.proyectomastermartini.ui.screens.auth.RegisterScreen
 import com.example.proyectomastermartini.ui.screens.contact.ContactScreen
@@ -41,6 +43,10 @@ import com.example.proyectomastermartini.ui.screens.home.HomeScreen
 import com.example.proyectomastermartini.ui.screens.profile.ProfileScreen
 import com.example.proyectomastermartini.viewmodel.AppViewModel
 import com.example.proyectomastermartini.viewmodel.ContentViewModel
+import com.example.proyectomastermartini.viewmodel.InscripcionViewModel
+import com.example.proyectomastermartini.viewmodel.RecetasApiViewModel
+import com.example.proyectomastermartini.viewmodel.SincronizacionViewModel
+import com.example.proyectomastermartini.ui.screens.detail.InscripcionCursoCard
 import com.example.proyectomastermartini.viewmodel.findContent
 import com.example.proyectomastermartini.viewmodel.lessonsOf
 
@@ -61,7 +67,12 @@ private fun NavHostController.openContent(item: ContentItem) {
 }
 
 @Composable
-fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: ContentViewModel = viewModel()) {
+fun AppNavigation(
+    appViewModel: AppViewModel = viewModel(),
+    contentViewModel: ContentViewModel = viewModel(),
+    /** Sincroniza recetas y cursos con los microservicios al abrir la app. */
+    sincronizacionViewModel: SincronizacionViewModel = viewModel(factory = SincronizacionViewModel.Factory)
+) {
     val navController = rememberNavController()
     // El destino inicial se calcula una sola vez: si cambiara, NavHost reconstruiría el grafo.
     val startDestination = remember { if (appViewModel.userId.value != null) Routes.HOME else Routes.LOGIN }
@@ -79,6 +90,7 @@ fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: Co
     val favoriteIds by contentViewModel.favoriteIds.collectAsState()
     val favorites by contentViewModel.favorites.collectAsState()
     val allItems by contentViewModel.allItems.collectAsState()
+    val estadoServidor by sincronizacionViewModel.estado.collectAsState()
 
     // Guardia de rutas: sin sesión solo se accede a login/registro; con sesión se salta a Inicio.
     LaunchedEffect(userId, currentRoute) {
@@ -138,7 +150,10 @@ fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: Co
                     },
                     onOpenContent = navController::openContent,
                     onToggleFavorite = contentViewModel::toggleFavorite,
-                    onCompleteProfile = { navController.navigateTopLevel(Routes.PROFILE) }
+                    onCompleteProfile = { navController.navigateTopLevel(Routes.PROFILE) },
+                    onOpenApiRecipes = { navController.navigate(Routes.RECETAS_API) { launchSingleTop = true } },
+                    estadoServidor = estadoServidor,
+                    onSincronizar = sincronizacionViewModel::sincronizar
                 )
             }
             composable(Routes.EXPLORE) {
@@ -178,11 +193,30 @@ fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: Co
                 if (isAdmin) {
                     AdminScreen(
                         onBack = { navController.popBackStack() },
-                        onOpenContent = navController::openContent
+                        onOpenContent = navController::openContent,
+                        estadoServidor = estadoServidor,
+                        onSincronizar = sincronizacionViewModel::sincronizar
                     )
                 } else {
                     AdminLockedScreen(onBack = { navController.popBackStack() })
                 }
+            }
+            composable(Routes.RECETAS_API) {
+                // El ViewModel vive mientras esta pantalla esté en la pila: carga la lista una sola vez.
+                RecetasApiScreen(
+                    viewModel = viewModel(),
+                    onOpenReceta = { navController.navigate(Routes.recetaApi(it.id)) { launchSingleTop = true } },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(Routes.RECETA_API, arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.StringType })) { entry ->
+                // Comparte el ViewModel de la lista (la entrada anterior de la pila).
+                val listEntry = remember(entry) { navController.getBackStackEntry(Routes.RECETAS_API) }
+                RecetaApiDetalleScreen(
+                    id = entry.arguments?.getString(Routes.ARG_ID).orEmpty(),
+                    viewModel = viewModel<RecetasApiViewModel>(listEntry),
+                    onBack = { navController.popBackStack() }
+                )
             }
             composable(Routes.RECIPE, arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.StringType })) { entry ->
                 val id = entry.arguments?.getString(Routes.ARG_ID).orEmpty()
@@ -197,13 +231,29 @@ fun AppNavigation(appViewModel: AppViewModel = viewModel(), contentViewModel: Co
             composable(Routes.COURSE, arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.StringType })) { entry ->
                 val id = entry.arguments?.getString(Routes.ARG_ID).orEmpty()
                 val course = allItems.findContent(id)
+                val remoteId = course?.remoteId
                 CourseDetailScreen(
                     course = course,
                     lessons = course?.let { allItems.lessonsOf(it) }.orEmpty(),
                     isFavorite = id in favoriteIds,
                     onToggleFavorite = { contentViewModel.toggleFavorite(id) },
                     onOpenLesson = { navController.navigate(Routes.video(it)) },
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.popBackStack() },
+                    // Solo los cursos del microservicio aceptan inscripciones.
+                    inscripcion = if (remoteId == null) null else {
+                        {
+                            val inscripcionViewModel: InscripcionViewModel = viewModel(factory = InscripcionViewModel.Factory)
+                            val form by inscripcionViewModel.state.collectAsState()
+                            LaunchedEffect(user) { user?.let { inscripcionViewModel.precargar(it.name, it.email) } }
+                            InscripcionCursoCard(
+                                state = form,
+                                onNombre = inscripcionViewModel::onNombre,
+                                onEmail = inscripcionViewModel::onEmail,
+                                onInscribir = { inscripcionViewModel.inscribir(remoteId, course.title) },
+                                onCerrarMensajes = inscripcionViewModel::cerrarMensajes
+                            )
+                        }
+                    }
                 )
             }
             composable(Routes.VIDEO, arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.StringType })) { entry ->

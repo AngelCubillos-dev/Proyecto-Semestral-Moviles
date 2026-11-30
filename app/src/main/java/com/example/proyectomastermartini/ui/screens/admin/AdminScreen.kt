@@ -1,5 +1,10 @@
 package com.example.proyectomastermartini.ui.screens.admin
 
+import com.example.proyectomastermartini.ui.components.ServidorBanner
+import com.example.proyectomastermartini.model.servidor.EstadoServidor
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
@@ -66,7 +71,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -99,7 +104,6 @@ import com.example.proyectomastermartini.ui.components.SuccessDialog
 import com.example.proyectomastermartini.ui.components.TypeBadge
 import com.example.proyectomastermartini.ui.components.icon
 import com.example.proyectomastermartini.viewmodel.AdminViewModel
-import kotlinx.coroutines.launch
 
 private fun ContentType.singular() = when (this) {
     ContentType.Recipe -> "Receta"
@@ -115,6 +119,9 @@ private fun ContentType.singular() = when (this) {
 fun AdminScreen(
     onBack: () -> Unit,
     onOpenContent: (ContentItem) -> Unit,
+    /** Estado de los microservicios y acción para volver a sincronizar. */
+    estadoServidor: EstadoServidor,
+    onSincronizar: () -> Unit,
     viewModel: AdminViewModel = viewModel()
 ) {
     val state = viewModel.state
@@ -122,19 +129,43 @@ fun AdminScreen(
     val videos by viewModel.availableVideos.collectAsState()
     val focus = LocalFocusManager.current
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
     var toDelete by remember { mutableStateOf<ContentItem?>(null) }
+    val listState = rememberLazyListState()
+
+    // Avisos del ViewModel (eliminado, error del servidor, sin conexión) como snackbar.
+    LaunchedEffect(state.notice) {
+        state.notice?.let {
+            snackbar.showSnackbar(it)
+            viewModel.dismissNotice()
+        }
+    }
+    // Al elegir "Editar" se vuelve al formulario.
+    LaunchedEffect(state.editingId) {
+        if (state.editingId != null) listState.animateScrollToItem(0)
+    }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             AppTopBar("Panel de administración", onBack)
             LazyColumn(
+                state = listState,
                 modifier = Modifier.weight(1f).imePadding(),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                item { ServidorBanner(estadoServidor, onReintentar = onSincronizar) }
                 item {
-                    SectionHeader("Añadir contenido", subtitle = "Lo que guardes aparecerá en Inicio y Explorar")
+                    if (state.editingId == null) {
+                        SectionHeader(
+                            "Añadir contenido",
+                            subtitle = "Recetas y cursos se guardan en el servidor; los videos, en el teléfono"
+                        )
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            SectionHeader("Editar ${state.type.singular().lowercase()}", Modifier.weight(1f), subtitle = "Modifica los campos y guarda los cambios")
+                            TextButton(onClick = viewModel::cancelEdit) { Text("Cancelar") }
+                        }
+                    }
                 }
                 item { TypeSelector(selected = state.type, onSelect = viewModel::onType) }
                 item {
@@ -185,7 +216,7 @@ fun AdminScreen(
                 }
                 item {
                     PrimaryButton(
-                        text = "Guardar en el catálogo",
+                        text = if (state.editingId == null) "Guardar en el catálogo" else "Guardar cambios",
                         onClick = { focus.clearFocus(); viewModel.save() },
                         loading = state.saving,
                         leadingIcon = Icons.Filled.Save
@@ -216,6 +247,7 @@ fun AdminScreen(
                     AdminItemRow(
                         item = item,
                         onOpen = { onOpenContent(item) },
+                        onEdit = { viewModel.edit(item) },
                         onDelete = { toDelete = item },
                         modifier = Modifier.animateItem()
                     )
@@ -233,7 +265,6 @@ fun AdminScreen(
             onConfirm = {
                 toDelete = null
                 viewModel.delete(item)
-                scope.launch { snackbar.showSnackbar("«${item.title}» se eliminó del catálogo") }
             },
             onDismiss = { toDelete = null }
         )
@@ -241,8 +272,8 @@ fun AdminScreen(
 
     state.savedTitle?.let { title ->
         SuccessDialog(
-            title = "Contenido publicado",
-            message = "«$title» ya está disponible en Inicio y Explorar.",
+            title = "Contenido guardado",
+            message = state.savedMessage.ifBlank { "«$title» ya está disponible en Inicio y Explorar." },
             onDismiss = viewModel::dismissSaved
         )
     }
@@ -392,6 +423,7 @@ private fun CourseFields(state: AdminFormState, viewModel: AdminViewModel, video
 private fun AdminItemRow(
     item: ContentItem,
     onOpen: () -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -415,6 +447,20 @@ private fun AdminItemRow(
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                // Dónde vive el contenido: servidor (recetas/cursos), pendiente de subir o solo teléfono (videos).
+                Text(
+                    when {
+                        item.remoteId != null -> "En el servidor"
+                        item.type == ContentType.Video -> "Solo en el teléfono"
+                        else -> "Pendiente de subir al servidor"
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (item.remoteId == null && item.type != ContentType.Video) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.primary
+                )
+            }
+            IconButton(onClick = onEdit) {
+                Icon(Icons.Filled.Edit, contentDescription = "Editar ${item.title}", tint = MaterialTheme.colorScheme.primary)
             }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = "Eliminar ${item.title}", tint = MaterialTheme.colorScheme.error)

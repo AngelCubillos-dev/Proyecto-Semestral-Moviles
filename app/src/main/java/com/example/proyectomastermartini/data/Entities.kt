@@ -81,5 +81,10 @@ data class AdminContentEntity(
     val seats: Int = 0,
     val modalities: String = "",
     val lessonIds: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    /**
+     * Id de la receta o curso en su microservicio (Spring Boot). null = solo existe en el teléfono
+     * (los videos siempre, y lo creado sin conexión hasta que se sincroniza).
+     */
+    val remoteId: Long? = null
 )

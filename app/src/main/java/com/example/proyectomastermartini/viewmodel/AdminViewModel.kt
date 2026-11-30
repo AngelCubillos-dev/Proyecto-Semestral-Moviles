@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.proyectomastermartini.MasterMartiniApp
+import com.example.proyectomastermartini.model.servidor.ResultadoGuardado
+import com.example.proyectomastermartini.util.toMensajeUsuario
 import com.example.proyectomastermartini.data.AdminContentEntity
 import com.example.proyectomastermartini.data.AdminContentMapper
 import com.example.proyectomastermartini.util.AdminContentValidator
@@ -24,12 +26,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Formulario del modo administrador: añade recetas, videos y cursos al catálogo (Room)
- * y permite eliminarlos. Cada campo se valida en tiempo real mientras se escribe.
+ * Formulario del modo administrador: crea, edita y elimina recetas, videos y cursos.
+ * Recetas y cursos se envían a los microservicios (POST/PUT/DELETE) y se copian en Room;
+ * los videos se guardan solo en Room. Cada campo se valida en tiempo real mientras se escribe.
  */
 class AdminViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = (application as MasterMartiniApp).adminContentRepository
+    private val servidor = (application as MasterMartiniApp).contenidoServidorRepository
 
     var state by mutableStateOf(AdminFormState())
         private set
@@ -53,7 +57,8 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun onType(type: ContentType) {
-        if (type == state.type) return
+        // Al editar no se cambia el tipo (una receta no puede pasar a ser un curso).
+        if (type == state.type || state.editingId != null) return
         val e = state.errors
         // Se conservan los errores de los campos comunes; los específicos del tipo se limpian.
         state = state.copy(
@@ -90,6 +95,17 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun dismissSaved() { state = state.copy(savedTitle = null) }
+    fun dismissNotice() { state = state.copy(notice = null) }
+
+    /** Carga un contenido en el formulario para editarlo. */
+    fun edit(item: ContentItem) {
+        viewModelScope.launch {
+            val entity = repository.get(item.id) ?: return@launch
+            state = entity.toFormState().copy(editingId = item.id)
+        }
+    }
+
+    fun cancelEdit() { state = AdminFormState(type = state.type) }
 
     fun save() {
         val s = state
@@ -99,18 +115,58 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
 
         state = state.copy(saving = true)
         viewModelScope.launch {
-            delay(500) // pequeña espera para que se note el indicador de carga
-            repository.add(s.toEntity())
-            // Se limpia el formulario, pero se mantiene el tipo elegido para cargar varios seguidos.
-            state = AdminFormState(type = s.type, savedTitle = s.title.trim())
+            delay(300) // pequeña espera para que se note el indicador de carga
+            // Al editar se conservan el id local, el id del servidor y la fecha de creación.
+            val original = s.editingId?.let { repository.get(it) }
+            val entity = s.toEntity().let {
+                if (original == null) it else it.copy(id = original.id, remoteId = original.remoteId, createdAt = original.createdAt)
+            }
+            val title = s.title.trim()
+            when (val result = servidor.guardar(entity)) {
+                is ResultadoGuardado.Error -> state = state.copy(saving = false, notice = result.mensaje)
+                else -> {
+                    val where = when {
+                        result is ResultadoGuardado.EnTelefono && s.type != ContentType.Video -> result.mensaje
+                        s.editingId != null -> "Los cambios de «$title» ya se ven en la app."
+                        else -> "«$title» ya está disponible en Inicio y Explorar."
+                    }
+                    // Se limpia el formulario, pero se mantiene el tipo elegido para cargar varios seguidos.
+                    state = AdminFormState(type = s.type, savedTitle = title, savedMessage = where)
+                }
+            }
         }
     }
 
     fun delete(item: ContentItem) {
         // Si el video eliminado estaba elegido como lección en el formulario, se quita.
         if (item.id in state.lessonIds) state = state.copy(lessonIds = state.lessonIds - item.id)
-        viewModelScope.launch { repository.delete(item.id) }
+        if (item.id == state.editingId) cancelEdit()
+        viewModelScope.launch {
+            state = servidor.eliminar(item.id).fold(
+                onSuccess = { state.copy(notice = "«${item.title}» se eliminó del catálogo") },
+                onFailure = { state.copy(notice = "No se pudo eliminar «${item.title}»: ${it.toMensajeUsuario()}") }
+            )
+        }
     }
+
+    /** Fila de Room → formulario (los números vuelven a texto, las listas a conjuntos). */
+    private fun AdminContentEntity.toFormState() = AdminFormState(
+        type = ContentType.entries.firstOrNull { it.name == type } ?: ContentType.Recipe,
+        title = title,
+        category = category,
+        description = description,
+        imageName = imageName,
+        minutes = minutes.toString(),
+        difficulty = difficulty,
+        servings = if (servings > 0) servings.toString() else "",
+        ingredients = ingredients,
+        steps = steps,
+        videoUrl = videoUrl,
+        level = level,
+        seats = if (seats > 0) seats.toString() else "",
+        modalities = AdminContentMapper.splitCsv(modalities).toSet(),
+        lessonIds = AdminContentMapper.splitCsv(lessonIds).toSet()
+    )
 
     private fun AdminFormState.toEntity(): AdminContentEntity {
         val base = AdminContentEntity(

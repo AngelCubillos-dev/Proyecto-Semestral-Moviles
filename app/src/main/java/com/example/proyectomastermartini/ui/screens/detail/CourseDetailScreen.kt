@@ -51,7 +51,9 @@ fun CourseDetailScreen(
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     onOpenLesson: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    /** Formulario de inscripción; solo se muestra en los cursos que vienen del servidor. */
+    inscripcion: (@Composable () -> Unit)? = null
 ) {
     Column(Modifier.fillMaxSize()) {
         AppTopBar("Curso", onBack)
@@ -82,6 +84,7 @@ fun CourseDetailScreen(
                     FavoriteButton(isFavorite, onToggleFavorite)
                 }
                 Text(course.description, style = MaterialTheme.typography.bodyLarge)
+                inscripcion?.invoke()
                 SectionHeader("Lecciones", subtitle = "Toca una lección para ver el detalle")
 
                 lessons.forEachIndexed { index, lesson ->

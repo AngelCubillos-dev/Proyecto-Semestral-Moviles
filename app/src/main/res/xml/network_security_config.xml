@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Los microservicios Spring Boot corren en el PC por HTTP (sin HTTPS).
+    Android bloquea HTTP por defecto, así que se permite SOLO para estos hosts;
+    todo lo demás (por ejemplo TheMealDB) sigue exigiendo HTTPS.
+    Para probar en un celular físico, agrega aquí la IP del PC (la misma de BACKEND_HOST).
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- "localhost" del PC visto desde el emulador de Android Studio -->
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <!-- Celular físico: descomenta y cambia por la IP de tu PC -->
+        <!-- <domain includeSubdomains="false">192.168.1.50</domain> -->
+    </domain-config>
+</network-security-config>

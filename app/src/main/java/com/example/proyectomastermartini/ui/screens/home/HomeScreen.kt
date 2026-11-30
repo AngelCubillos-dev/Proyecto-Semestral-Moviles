@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -32,9 +33,11 @@ import com.example.proyectomastermartini.data.UserEntity
 import com.example.proyectomastermartini.model.content.ContentCatalog
 import com.example.proyectomastermartini.model.content.ContentItem
 import com.example.proyectomastermartini.model.content.ContentType
+import com.example.proyectomastermartini.model.servidor.EstadoServidor
 import com.example.proyectomastermartini.ui.components.BrandLogo
 import com.example.proyectomastermartini.ui.components.ContentCard
 import com.example.proyectomastermartini.ui.components.SectionHeader
+import com.example.proyectomastermartini.ui.components.ServidorBanner
 import com.example.proyectomastermartini.ui.components.icon
 import com.example.proyectomastermartini.ui.theme.MasterMartiniTheme
 
@@ -54,7 +57,12 @@ fun HomeScreen(
     onOpenType: (ContentType) -> Unit,
     onOpenContent: (ContentItem) -> Unit,
     onToggleFavorite: (String) -> Unit,
-    onCompleteProfile: () -> Unit
+    onCompleteProfile: () -> Unit,
+    /** Abre los postres que se obtienen de la API REST. */
+    onOpenApiRecipes: () -> Unit,
+    /** Estado de los microservicios (null en las vistas previas). */
+    estadoServidor: EstadoServidor? = null,
+    onSincronizar: () -> Unit = {}
 ) {
     val firstName = user?.name?.trim()?.substringBefore(" ").orEmpty().ifBlank { "Chef" }
     val suggestions = items
@@ -74,6 +82,9 @@ fun HomeScreen(
                 Text("¿Qué quieres ver hoy?", style = MaterialTheme.typography.bodyLarge)
             }
         }
+        if (estadoServidor != null) {
+            item { ServidorBanner(estadoServidor, onReintentar = onSincronizar) }
+        }
         items(ContentType.entries) { type ->
             Card(
                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpenType(type) },
@@ -85,6 +96,22 @@ fun HomeScreen(
                     Column(Modifier.weight(1f)) {
                         Text(type.label, style = MaterialTheme.typography.titleMedium)
                         Text(type.hint(), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                }
+            }
+        }
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenApiRecipes),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+            ) {
+                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Public, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Postres del mundo", style = MaterialTheme.typography.titleMedium)
+                        Text("Recetas en línea desde TheMealDB", style = MaterialTheme.typography.bodyMedium)
                     }
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
                 }
@@ -119,6 +146,7 @@ fun HomeScreenPreview(){
             onOpenContent = {},
             onToggleFavorite = {},
             onCompleteProfile = {},
+            onOpenApiRecipes = {},
         )
     }
 }

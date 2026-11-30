@@ -55,7 +55,8 @@ object AdminContentMapper {
             steps = lines(entity.steps),
             lessonIds = lessons,
             level = entity.level,
-            videoUrl = entity.videoUrl.ifBlank { null }
+            videoUrl = entity.videoUrl.ifBlank { null },
+            remoteId = entity.remoteId
         )
     }
 }
@@ -70,6 +71,32 @@ class AdminContentRepository(
         dao.observeAll().map { list -> list.map(AdminContentMapper::toContentItem) }
 
     suspend fun add(content: AdminContentEntity): Long = dao.insert(content)
+
+    suspend fun update(content: AdminContentEntity) = dao.update(content)
+
+    /** Fila de Room a partir del id de contenido ("admin-5"), o null si no es contenido del administrador. */
+    suspend fun get(contentId: String): AdminContentEntity? =
+        AdminContentMapper.entityId(contentId)?.let { dao.findById(it) }
+
+    /** Recetas o cursos creados sin conexión (aún sin id del servidor). */
+    suspend fun pending(type: ContentType): List<AdminContentEntity> = dao.findPending(type.name)
+
+    /**
+     * Deja la copia local de un tipo igual a lo que devolvió el servidor:
+     * actualiza o inserta cada elemento (por remoteId) y borra los que ya no existen allá.
+     * Lo que aún no se ha subido (remoteId null) no se toca.
+     */
+    suspend fun replaceFromServer(type: ContentType, fromServer: List<AdminContentEntity>) {
+        val serverIds = fromServer.mapNotNull { it.remoteId }.toSet()
+        fromServer.forEach { remote ->
+            val existing = dao.findByRemote(type.name, remote.remoteId ?: return@forEach)
+            if (existing == null) dao.insert(remote)
+            else dao.update(remote.copy(id = existing.id, createdAt = existing.createdAt))
+        }
+        dao.findFromServer(type.name)
+            .filter { it.remoteId !in serverIds }
+            .forEach { delete(AdminContentMapper.contentId(it.id)) }
+    }
 
     /** Elimina el contenido y lo quita de los favoritos de los usuarios. */
     suspend fun delete(contentId: String) {

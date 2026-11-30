@@ -60,4 +60,22 @@ interface AdminContentDao {
 
     @Query("DELETE FROM admin_content WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("SELECT * FROM admin_content WHERE id = :id LIMIT 1")
+    suspend fun findById(id: Long): AdminContentEntity?
+
+    @Update
+    suspend fun update(content: AdminContentEntity)
+
+    /** Copia local de un elemento del servidor (por tipo, porque cada microservicio tiene sus propios ids). */
+    @Query("SELECT * FROM admin_content WHERE type = :type AND remoteId = :remoteId LIMIT 1")
+    suspend fun findByRemote(type: String, remoteId: Long): AdminContentEntity?
+
+    /** Elementos de un tipo que vinieron del servidor (tienen remoteId). */
+    @Query("SELECT * FROM admin_content WHERE type = :type AND remoteId IS NOT NULL")
+    suspend fun findFromServer(type: String): List<AdminContentEntity>
+
+    /** Recetas o cursos creados sin conexión que todavía no se suben al servidor. */
+    @Query("SELECT * FROM admin_content WHERE type = :type AND remoteId IS NULL")
+    suspend fun findPending(type: String): List<AdminContentEntity>
 }

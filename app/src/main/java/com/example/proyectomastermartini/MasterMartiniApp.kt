@@ -7,6 +7,7 @@ import com.example.proyectomastermartini.data.ContactRepository
 import com.example.proyectomastermartini.data.FavoriteRepository
 import com.example.proyectomastermartini.data.UserRepository
 import com.example.proyectomastermartini.data.SessionManager
+import com.example.proyectomastermartini.repository.ContenidoServidorRepository
 
 /** Contenedor simple de dependencias (evita agregar Hilt en un MVP). */
 class MasterMartiniApp : Application() {
@@ -18,4 +19,6 @@ class MasterMartiniApp : Application() {
     val adminContentRepository by lazy {
         AdminContentRepository(database.adminContentDao(), database.favoriteDao())
     }
+    /** Recetas y cursos de los microservicios Spring Boot, con Room como copia offline. */
+    val contenidoServidorRepository by lazy { ContenidoServidorRepository(adminContentRepository) }
 }
