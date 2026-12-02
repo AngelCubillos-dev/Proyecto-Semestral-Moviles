@@ -10,6 +10,8 @@ Docente: DIEGO PATRICIO CARES GONZALEZ · Asignatura: DSY1105 Desarrollo de Apli
 
 https://trello.com/b/vCyRHQsc/proyecto-semestral-moviles-master-martini
 
+https://trello.com/b/duvCOPmA/master-martini-eft-desarrollo-de-aplicaciones-m%C3%B3viles
+
 ## Descripción
 Prototipo (MVP) para Master Martini Chile SPA que entrega recetas, videos técnicos y cursos a clientes y prospectos, y recoge su perfil e intereses. Usa solo datos ficticios.
 
