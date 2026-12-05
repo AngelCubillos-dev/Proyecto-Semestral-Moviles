@@ -24,3 +24,6 @@ keystore.properties
 # Reportes de caídas de la JVM (se generan si falta memoria)
 hs_err_pid*.log
 replay_pid*.log
+
+# APK generadas
+app/release/

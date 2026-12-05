@@ -11,7 +11,7 @@ import com.example.proyectomastermartini.model.content.ContentType
 /** Opciones fijas que usa el formulario del administrador. */
 object AdminOptions {
     val difficulties = listOf("Fácil", "Media", "Difícil")
-    val levels = listOf("Nivel inicial", "Nivel intermedio", "Nivel avanzado")
+    val levels = listOf("Básico", "Intermedio", "Avanzado")
     val modalities = listOf("Presencial", "Online", "Híbrido")
 }
 

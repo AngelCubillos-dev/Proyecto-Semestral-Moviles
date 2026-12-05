@@ -64,7 +64,7 @@ fun AdminContentEntity.toRecetaDto() = RecetaServidorDto(
 
 fun AdminContentEntity.toCursoDto() = CursoServidorDto(
     titulo = title, categoria = category, descripcion = description, imagen = imageName,
-    nivel = level, minutos = minutes, cupos = seats,
+    nivel = nivelServidor(level), minutos = minutes, cupos = seats,
     modalidades = modalities, leccionIds = lessonIds
 )
 
@@ -83,3 +83,13 @@ fun CursoServidorDto.toEntity() = AdminContentEntity(
     modalities = modalidades, lessonIds = leccionIds,
     remoteId = id
 )
+
+/**
+ * cursos-service solo acepta "Básico", "Intermedio" o "Avanzado".
+ * Convierte los textos antiguos de la app ("Nivel inicial", "Nivel principiante"...) guardados en el teléfono.
+ */
+fun nivelServidor(nivel: String): String = when {
+    nivel.contains("avanzado", ignoreCase = true) -> "Avanzado"
+    nivel.contains("intermedio", ignoreCase = true) -> "Intermedio"
+    else -> "Básico"
+}

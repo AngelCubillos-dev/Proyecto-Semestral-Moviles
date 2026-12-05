@@ -161,7 +161,7 @@ class AdminValidatorsTest {
     @Test
     fun cursoRequiereModalidadYLecciones() {
         val curso = recetaValida.copy(
-            type = ContentType.Course, level = "Nivel inicial", minutes = "90", seats = "20"
+            type = ContentType.Course, level = "Básico", minutes = "90", seats = "20"
         )
         val errors = AdminContentValidator.validate(curso)
         assertNotNull(errors.modalities)

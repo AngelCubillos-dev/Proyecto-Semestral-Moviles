@@ -258,7 +258,7 @@ object ContentCatalog {
             meta = "1 lecciones · 30 min",
             imageRes = R.drawable.helado,
             lessonIds = listOf("video-helado"),
-            level = "Nivel principiante"
+            level = "Básico"
         ),
         ContentItem(
             id = "curso-masas",
@@ -269,7 +269,7 @@ object ContentCatalog {
             meta = "2 lecciones · 25 min",
             imageRes = R.drawable.hojaldre,
             lessonIds = listOf("video-hojaldre", "video-royal"),
-            level = "Nivel intermedio"
+            level = "Intermedio"
         ),
         ContentItem(
             id = "curso-vitrina",
@@ -280,7 +280,7 @@ object ContentCatalog {
             meta = "3 lecciones · 30 min",
             imageRes = R.drawable.pasteleria,
             lessonIds = listOf("video-queque", "video-leche", "video-helado"),
-            level = "Nivel inicial"
+            level = "Básico"
         ),
         ContentItem(
             id = "curso-chocolates",
@@ -295,7 +295,7 @@ object ContentCatalog {
                 "video-mousse-blanco",
                 "video-tips-chocolate"
             ),
-            level = "Nivel intermedio"
+            level = "Intermedio"
         ),
 
     )
