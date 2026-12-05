@@ -247,3 +247,4 @@ Para generarla localmente: *Build → Generate Signed App Bundle / APK → APK*.
 
 - [Tablero Trello · Proyecto semestral](https://trello.com/b/vCyRHQsc/proyecto-semestral-moviles-master-martini)
 - [Tablero Trello · Evaluación Final Transversal](https://trello.com/b/duvCOPmA/master-martini-eft-desarrollo-de-aplicaciones-m%C3%B3viles)
+- https://drive.google.com/drive/u/0/folders/1g7QfInDIjm01OUHiraiST3c17li9D2ZE
