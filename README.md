@@ -11,7 +11,7 @@ Prototipo (MVP) para **Master Martini Chile SPA** que entrega recetas, videos tÃ
 Proyecto semestral de la asignatura **DSY1105 Desarrollo de Aplicaciones MÃ³viles**, Duoc UC sede Antonio Varas.
 
 > Todos los datos utilizados en el proyecto son ficticios.
-
+README hecho con ClaudeAI 
 ---
 
 ## Tabla de contenidos
